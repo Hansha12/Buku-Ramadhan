@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buku Ramadhan Digital — Emerald Oasis</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f3f7f5; color: #0f2e2b; }
+    .bg-emerald-night { background: linear-gradient(135deg, #0b2623 0%, #143d38 100%); }
+    .btn-primary { background: #0d9488; color: #fff; }
+    .btn-primary:hover { background: #0f766e; }
+    .card { background: #fff; border: 1px solid #dce7e3; border-radius: 1rem; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP DEMO / NAV BAR -->
+  <header class="bg-emerald-night text-white sticky top-0 z-40 shadow">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 cursor-pointer" onclick="goLanding()">
+        <span class="text-amber-400 text-xl">🌙</span>
+        <div>
+          <div class="font-bold text-sm leading-tight">Buku Ramadhan Digital</div>
+          <div class="text-[11px] text-teal-200" id="headerSchoolName">SMP Negeri 1 Trial Indonesia</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="roleBadge" class="hidden text-xs bg-amber-500/20 text-amber-300 border border-amber-400/30 px-2.5 py-1 rounded-full font-semibold"></span>
+        <button id="btnLogout" onclick="logout()" class="hidden text-xs bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg font-medium">Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+
+    <!-- 1. LANDING PAGE -->
+    <section id="viewLanding" class="space-y-8">
+      <div class="bg-emerald-night text-white rounded-3xl p-6 md:p-10 shadow-lg relative overflow-hidden">
+        <div class="max-w-2xl space-y-4 relative z-10">
+          <span class="inline-block text-xs font-semibold tracking-wide bg-amber-400/20 text-amber-300 border border-amber-300/30 px-3 py-1 rounded-full">
+            Edisi Ramadhan 1448 H / 2027 • Tema Emerald Oasis
+          </span>
+          <h1 class="text-3xl md:text-4xl font-extrabold leading-tight">
+            Catat Ibadah Harian, Pantau Hafalan, &amp; Rekap Nilai Otomatis
+          </h1>
+          <p class="text-teal-100 text-sm md:text-base">
+            Gantikan buku kegiatan Ramadhan cetak dengan aplikasi ringan tanpa email &amp; password. Cukup gunakan <strong>Kode Kartu Siswa</strong> atau <strong>PIN Kelas</strong>.
+          </p>
+        </div>
+      </div>
+
+      <!-- KEUNGGULAN -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="card p-4 space-y-1">
+          <div class="text-xl">🔑</div>
+          <h3 class="font-bold text-sm">Tanpa Email &amp; Password</h3>
+          <p class="text-xs text-slate-600">Siswa cukup memasukkan Kode Kartu Siswa dari sekolah.</p>
+        </div>
+        <div class="card p-4 space-y-1">
+          <div class="text-xl">⏱️</div>
+          <h3 class="font-bold text-sm">Anti Isi Rapel (WIB)</h3>
+          <p class="text-xs text-slate-600">Tanggal masa depan terkunci otomatis agar pengisian jujur.</p>
+        </div>
+        <div class="card p-4 space-y-1">
+          <div class="text-xl">📖</div>
+          <h3 class="font-bold text-sm">Tilawah &amp; Hafalan Juz 30</h3>
+          <p class="text-xs text-slate-600">Pantau bacaan Al-Qur'an dan setoran surat pendek.</p>
+        </div>
+        <div class="card p-4 space-y-1">
+          <div class="text-xl">📊</div>
+          <h3 class="font-bold text-sm">Rekap CSV Otomatis</h3>
+          <p class="text-xs text-slate-600">Wali kelas tinggal filter, cek detail, dan unduh CSV.</p>
+        </div>
+      </div>
+
+      <!-- 3 TOMBOL LOGIN PERAN -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="card p-6 flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <div class="w-10 h-10 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center text-xl">📱</div>
+            <h2 class="font-bold text-lg">Masuk Siswa</h2>
+            <p class="text-xs text-slate-600">Gunakan Kode Kartu Siswa (contoh: <code>RMD-7A23-V2V2</code>) untuk mengisi ibadah harian &amp; hafalan.</p>
+          </div>
+          <button onclick="openLoginModal('siswa')" class="btn-primary w-full py-2.5 rounded-xl font-semibold text-sm">Login Siswa</button>
+        </div>
+
+        <div class="card p-6 flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl">👩‍🏫</div>
+            <h2 class="font-bold text-lg">Masuk Wali Kelas</h2>
+            <p class="text-xs text-slate-600">Gunakan PIN Khusus Kelas (contoh: <code>7A-8821</code>) untuk memantau rekap &amp; unduh CSV.</p>
+          </div>
+          <button onclick="openLoginModal('guru')" class="bg-slate-800 hover:bg-slate-900 text-white w-full py-2.5 rounded-xl font-semibold text-sm">Login Wali Kelas</button>
+        </div>
+
+        <div class="card p-6 flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl">🏫</div>
+            <h2 class="font-bold text-lg">Masuk Admin Sekolah</h2>
+            <p class="text-xs text-slate-600">Kelola kelas, PIN guru, direktori siswa, dan pengaturan tanggal 1 Ramadhan (PIN demo: <code>ADMIN2027</code>).</p>
+          </div>
+          <button onclick="openLoginModal('admin')" class="border border-teal-700 text-teal-800 hover:bg-teal-50 w-full py-2.5 rounded-xl font-semibold text-sm">Login Admin</button>
+        </div>
+      </div>
+
+      <p class="text-center text-xs text-slate-500">
+        Mode koneksi saat ini: <span id="connectionStatus" class="font-semibold text-teal-700">Demo Lokal (localStorage)</span>
+      </p>
+    </section>
+
+    <!-- 2. VIEW SISWA -->
+    <section id="viewSiswa" class="hidden space-y-5 max-w-xl mx-auto">
+      <div class="bg-emerald-night text-white rounded-3xl p-5 shadow space-y-3">
+        <div class="flex items-start justify-between">
+          <div>
+            <h2 class="text-xl font-bold" id="siswaName">-</h2>
+            <p class="text-xs text-teal-200" id="siswaClass">-</p>
+          </div>
+          <div class="text-right">
+            <div class="text-2xl font-extrabold text-amber-400" id="siswaTotalPts">0</div>
+            <div class="text-[10px] uppercase tracking-wider text-teal-200">Total Poin</div>
+          </div>
+        </div>
+        <!-- Mini SVG Kampung Malam -->
+        <div class="bg-black/20 rounded-2xl p-3 flex items-center justify-between">
+          <div class="text-xs">
+            <div class="font-semibold text-amber-300" id="siswaDayLabel">Malam ke-5</div>
+            <div class="text-teal-100" id="siswaCahayaLabel">0 dari 8 cahaya</div>
+          </div>
+          <div id="siswaStars" class="text-lg tracking-widest text-amber-400">☆☆☆☆☆</div>
+        </div>
+        <!-- Pemilih Hari (1-30) dengan Penguncian Masa Depan -->
+        <div class="flex items-center justify-between text-xs pt-1">
+          <span class="text-teal-200">Pilih Hari Ramadhan:</span>
+          <label class="flex items-center gap-1.5 cursor-pointer">
+            <input type="checkbox" id="toggleUnlockDemo" onchange="renderSiswaDays()" class="accent-amber-400">
+            <span class="text-[11px] text-amber-200">Buka Kunci Demo</span>
+          </label>
+        </div>
+        <div id="siswaDayStrip" class="flex gap-1.5 overflow-x-auto pb-1"></div>
+      </div>
+
+      <!-- Salat 5 Waktu -->
+      <div class="card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-sm">Salat Lima Waktu</h3>
+          <span class="text-xs font-semibold text-teal-700" id="siswaTodayPts">+0 poin hari ini</span>
+        </div>
+        <div class="grid grid-cols-5 gap-2" id="prayerGrid"></div>
+      </div>
+
+      <!-- Amalan Utama -->
+      <div class="card p-4 space-y-3">
+        <h3 class="font-bold text-sm">Amalan Utama</h3>
+        <div class="grid grid-cols-3 gap-2" id="amalanGrid"></div>
+      </div>
+
+      <!-- Bacaan Al-Quran -->
+      <div class="card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-sm">Bacaan Al-Qur'an</h3>
+          <span class="text-xs text-slate-500">2 poin/halaman (maks. 20)</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <button onclick="changeQuran(-1)" class="w-10 h-10 rounded-xl bg-slate-100 font-bold text-lg">-</button>
+          <input type="number" id="quranInput" min="0" max="20" value="0" onchange="setQuran(this.value)" class="flex-1 text-center border border-slate-200 rounded-xl py-2 font-bold text-lg">
+          <button onclick="changeQuran(1)" class="w-10 h-10 rounded-xl bg-teal-600 text-white font-bold text-lg">+</button>
+        </div>
+      </div>
+
+      <!-- Kultum -->
+      <div class="card p-4 space-y-2">
+        <h3 class="font-bold text-sm">Jurnal Kultum / Hikmah</h3>
+        <input type="text" id="kultumTitle" placeholder="Judul kultum / ceramah..." class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm">
+        <textarea id="kultumSummary" rows="2" placeholder="Ringkasan singkat..." class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"></textarea>
+        <button onclick="saveCurrentSiswaLog()" class="btn-primary w-full py-2.5 rounded-xl font-bold text-sm">Simpan Ibadah Hari Ini</button>
+        <div id="siswaSaveMsg" class="text-xs text-center text-teal-700 font-semibold"></div>
+      </div>
+
+      <!-- Hafalan Surat Pendek -->
+      <div class="card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-sm">Hafalan Surat Pendek (Juz 30)</h3>
+          <span class="text-xs font-semibold text-amber-600" id="hafalanCountLabel">0 Hafal</span>
+        </div>
+        <div id="hafalanList" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+
+    <!-- 3. VIEW WALI KELAS -->
+    <section id="viewGuru" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-xl font-bold" id="guruTitle">Panel Wali Kelas</h2>
+          <p class="text-xs text-slate-600" id="guruSubtitle">-</p>
+        </div>
+        <button onclick="exportGuruCSV()" class="btn-primary px-4 py-2 rounded-xl text-sm font-semibold">Unduh Rekap CSV</button>
+      </div>
+      <div class="card overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-600">
+            <tr>
+              <th class="px-4 py-3">Siswa</th>
+              <th class="px-4 py-3">Kode</th>
+              <th class="px-4 py-3">Total Poin</th>
+              <th class="px-4 py-3">Tilawah (Hlm)</th>
+              <th class="px-4 py-3">Surat Hafal</th>
+              <th class="px-4 py-3">Update Terakhir</th>
+            </tr>
+          </thead>
+          <tbody id="guruTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. VIEW ADMIN SEKOLAH -->
+    <section id="viewAdmin" class="hidden space-y-5">
+      <h2 class="text-xl font-bold">Panel Admin Sekolah</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="card p-4 space-y-3">
+          <h3 class="font-bold text-sm">Tambah Kelas &amp; Terbitkan PIN</h3>
+          <input type="text" id="newClassName" placeholder="Nama Kelas (cth: Kelas 7D)" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm">
+          <input type="text" id="newClassTeacher" placeholder="Nama Wali Kelas" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm">
+          <button onclick="adminAddClass()" class="btn-primary w-full py-2 rounded-xl text-sm font-semibold">Simpan Kelas</button>
+          <div id="adminClassList" class="space-y-2 pt-2 text-xs"></div>
+        </div>
+        <div class="card p-4 space-y-3">
+          <h3 class="font-bold text-sm">Tambah Siswa Baru</h3>
+          <input type="text" id="newStudentName" placeholder="Nama Lengkap Siswa" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm">
+          <select id="newStudentClass" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"></select>
+          <button onclick="adminAddStudent()" class="btn-primary w-full py-2 rounded-xl text-sm font-semibold">Terbitkan Kode Kartu</button>
+          <div id="adminStudentList" class="space-y-2 pt-2 text-xs max-h-60 overflow-y-auto"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL LOGIN -->
+  <div id="loginModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-lg" id="modalTitle">Login</h3>
+        <button onclick="closeLoginModal()" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-600" id="modalDesc"></p>
+      <input type="text" id="loginInput" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold uppercase tracking-wide" placeholder="Masukkan kode / PIN">
+      <button onclick="fillDemoCode()" class="w-full text-xs text-teal-700 font-semibold hover:underline text-left">✨ Isi Otomatis Kode Demo</button>
+      <div id="loginError" class="text-xs text-rose-600 font-semibold hidden"></div>
+      <button onclick="submitLogin()" class="btn-primary w-full py-2.5 rounded-xl font-bold text-sm">Masuk Sekarang</button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ================================================================
+     * KONFIGURASI BACKEND GOOGLE APPS SCRIPT
+     * ================================================================
+     * Kosongkan API_URL jika ingin berjalan dalam Mode Demo (localStorage).
+     * Isi dengan Web App URL dari Deploy Code.gs jika sudah terhubung ke
+     * Google Sheets.
+     */
+    const API_URL = "https://script.google.com/macros/s/AKfycbzOIInKZ-xDEEEKNzpPOTSFseHLY8YJblHSt02V84U-3DeaLkvN3sP2pU8uVw9gXYZ1/exec";
+
+    const SURAH_LIST = [
+      'Al-Fatihah', 'An-Nas', 'Al-Falaq', 'Al-Ikhlas', 'Al-Lahab',
+      'An-Nasr', 'Al-Kafirun', 'Al-Kautsar', "Al-Ma'un", 'Quraisy',
+      'Al-Fil', 'Al-Humazah', 'Al-Asr', 'At-Takasur'
+    ];
+
+    const DEFAULT_DB = {
+      config: { schoolName: 'SMP Negeri 1 Trial Indonesia', currentDay: 5, adminPin: 'ADMIN2027', lockFutureDays: true },
+      classes: [
+        { id: '7A', name: 'Kelas 7A', teacher: 'Ibu Siti Aminah, S.Pd.', pin: '7A-8821' },
+        { id: '7B', name: 'Kelas 7B', teacher: 'Bapak Budi Santoso, S.Pd.', pin: '7B-4412' }
+      ],
+      students: [
+        { id: 'S1', code: 'RMD-7A23-V2V2', name: 'Zahra Putri Nabila', classId: '7A' },
+        { id: 'S2', code: 'RMD-7B22-P7L1', name: 'Nabila Khairunnisa', classId: '7B' }
+      ],
+      logs: [
+        { studentId: 'S1', day: 5, subuh: true, dzuhur: true, ashar: true, maghrib: true, isya: true, puasa: true, tarawih: true, sedekah: true, quranPages: 2, kultumTitle: 'Keutamaan Sedekah', kultumSummary: 'Pahala berlipat ganda.', updatedAtWIB: 'Demo WIB' }
+      ],
+      hafalan: [
+        { studentId: 'S1', surah: 'Al-Fatihah', status: 'hafal', note: 'Lancar' },
+        { studentId: 'S1', surah: 'An-Nas', status: 'hafal', note: 'Setor' }
+      ]
+    };
+
+    let db = loadDB();
+    let currentRole = null;
+    let modalRole = 'siswa';
+    let currentStudent = null;
+    let currentClass = null;
+    let selectedDay = Number(db.config.currentDay || 5);
+
+    if (API_URL) {
+      document.getElementById('connectionStatus').textContent = 'Terhubung ke Google Sheets';
+    }
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem('buku_ramadhan_zip_v1');
+        return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(DEFAULT_DB));
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_DB));
+      }
+    }
+    function saveDB() {
+      localStorage.setItem('buku_ramadhan_zip_v1', JSON.stringify(db));
+    }
+
+    function calcPts(l) {
+      if (!l) return 0;
+      let p = 0;
+      ['subuh','dzuhur','ashar','maghrib','isya'].forEach(k => { if (l[k]) p += 10; });
+      if (l.puasa) p += 15;
+      if (l.tarawih) p += 10;
+      if (l.sedekah) p += 5;
+      p += Math.min(20, Number(l.quranPages) || 0) * 2;
+      return p;
+    }
+
+    function showSection(id) {
+      ['viewLanding','viewSiswa','viewGuru','viewAdmin'].forEach(s => {
+        document.getElementById(s).classList.toggle('hidden', s !== id);
+      });
+      const isHome = id === 'viewLanding';
+      document.getElementById('btnLogout').classList.toggle('hidden', isHome);
+      document.getElementById('roleBadge').classList.toggle('hidden', isHome);
+    }
+
+    function goLanding() { showSection('viewLanding'); }
+    function logout() { currentRole = null; currentStudent = null; currentClass = null; showSection('viewLanding'); }
+
+    function openLoginModal(role) {
+      modalRole = role;
+      document.getElementById('loginError').classList.add('hidden');
+      document.getElementById('loginInput').value = '';
+      const map = {
+        siswa: ['Login Siswa', 'Masukkan Kode Kartu Siswa Anda.'],
+        guru: ['Login Wali Kelas', 'Masukkan PIN Khusus Kelas Anda.'],
+        admin: ['Login Admin Sekolah', 'Masukkan Master PIN Admin Sekolah.']
+      };
+      document.getElementById('modalTitle').textContent = map[role][0];
+      document.getElementById('modalDesc').textContent = map[role][1];
+      document.getElementById('loginModal').classList.remove('hidden');
+    }
+    function closeLoginModal() { document.getElementById('loginModal').classList.add('hidden'); }
+    function fillDemoCode() {
+      const demos = { siswa: 'RMD-7A23-V2V2', guru: '7A-8821', admin: 'ADMIN2027' };
+      document.getElementById('loginInput').value = demos[modalRole];
+    }
+
+    async function submitLogin() {
+      const val = document.getElementById('loginInput').value.trim();
+      const errEl = document.getElementById('loginError');
+      errEl.classList.add('hidden');
+
+      if (API_URL) {
+        try {
+          const action = modalRole === 'siswa' ? 'loginSiswa' : (modalRole === 'guru' ? 'loginGuru' : 'loginAdmin');
+          const payload = modalRole === 'siswa' ? { action, kode: val } : { action, pin: val };
+          const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
+          const data = await res.json();
+          if (!data.ok) { errEl.textContent = data.error; errEl.classList.remove('hidden'); return; }
+          if (modalRole === 'siswa') {
+            currentStudent = data.student; currentClass = data.classInfo;
+            db.logs = data.logs; db.hafalan = data.hafalan; db.config = data.config;
+            enterSiswa();
+          } else if (modalRole === 'guru') {
+            currentClass = data.classInfo; db.students = data.students; db.logs = data.logs; db.hafalan = data.hafalan;
+            enterGuru();
+          } else {
+            db = data.data; enterAdmin();
+          }
+          closeLoginModal();
+          return;
+        } catch (e) {
+          errEl.textContent = 'Gagal terhubung ke server Apps Script.'; errEl.classList.remove('hidden'); return;
+        }
+      }
+
+      // Mode Demo Lokal
+      if (modalRole === 'siswa') {
+        const stu = db.students.find(s => s.code.toUpperCase() === val.toUpperCase());
+        if (!stu) { errEl.textContent = 'Kode Siswa tidak ditemukan.'; errEl.classList.remove('hidden'); return; }
+        currentStudent = stu;
+        currentClass = db.classes.find(c => c.id === stu.classId) || { name: stu.classId };
+        enterSiswa();
+      } else if (modalRole === 'guru') {
+        const cls = db.classes.find(c => c.pin.toUpperCase() === val.toUpperCase());
+        if (!cls) { errEl.textContent = 'PIN Kelas tidak valid.'; errEl.classList.remove('hidden'); return; }
+        currentClass = cls; enterGuru();
+      } else {
+        if (val !== String(db.config.adminPin)) { errEl.textContent = 'Master PIN Admin salah.'; errEl.classList.remove('hidden'); return; }
+        enterAdmin();
+      }
+      closeLoginModal();
+    }
+
+    function enterSiswa() {
+      currentRole = 'siswa';
+      document.getElementById('roleBadge').textContent = 'SISWA';
+      document.getElementById('siswaName').textContent = currentStudent.name;
+      document.getElementById('siswaClass').textContent = currentClass.name + ' • ' + db.config.schoolName;
+      selectedDay = Number(db.config.currentDay || 5);
+      showSection('viewSiswa');
+      renderSiswaDays();
+      renderSiswaLog();
+      renderHafalan();
+    }
+
+    function getStudentLog(day) {
+      let l = db.logs.find(x => x.studentId === currentStudent.id && Number(x.day) === Number(day));
+      if (!l) {
+        l = { studentId: currentStudent.id, day: Number(day), subuh: false, dzuhur: false, ashar: false, maghrib: false, isya: false, puasa: false, tarawih: false, sedekah: false, quranPages: 0, kultumTitle: '', kultumSummary: '' };
+        db.logs.push(l);
+      }
+      return l;
+    }
+
+    function renderSiswaDays() {
+      const strip = document.getElementById('siswaDayStrip');
+      const unlocked = document.getElementById('toggleUnlockDemo').checked;
+      const curDay = Number(db.config.currentDay || 5);
+      strip.innerHTML = '';
+      for (let d = 1; d <= 30; d++) {
+        const locked = !unlocked && d > curDay;
+        const btn = document.createElement('button');
+        btn.className = `min-w-[34px] h-9 rounded-xl text-xs font-bold border ${d === selectedDay ? 'bg-amber-400 text-teal-950 border-amber-300' : (locked ? 'bg-white/5 text-white/30 border-white/10 cursor-not-allowed' : 'bg-white/10 text-white border-white/20')}`;
+        btn.textContent = d;
+        btn.disabled = locked;
+        btn.onclick = () => { selectedDay = d; renderSiswaDays(); renderSiswaLog(); };
+        strip.appendChild(btn);
+      }
+    }
+
+    function renderSiswaLog() {
+      const l = getStudentLog(selectedDay);
+      const prayers = [['subuh','Subuh'],['dzuhur','Dzuhur'],['ashar','Ashar'],['maghrib','Maghrib'],['isya','Isya']];
+      document.getElementById('prayerGrid').innerHTML = prayers.map(([k, lbl]) => `
+        <button onclick="toggleField('${k}')" class="py-3 rounded-xl text-xs font-bold border transition ${l[k] ? 'bg-teal-600 text-white border-teal-700' : 'bg-slate-50 text-slate-600 border-slate-200'}">
+          ${l[k] ? '✓' : '○'}<br>${lbl}
+        </button>
+      `).join('');
+
+      const amalans = [['puasa','Puasa'],['tarawih','Tarawih'],['sedekah','Sedekah']];
+      document.getElementById('amalanGrid').innerHTML = amalans.map(([k, lbl]) => `
+        <button onclick="toggleField('${k}')" class="py-2.5 rounded-xl text-xs font-bold border transition ${l[k] ? 'bg-amber-500 text-white border-amber-600' : 'bg-slate-50 text-slate-600 border-slate-200'}">
+          ${l[k] ? '● ' : '○ '}${lbl}
+        </button>
+      `).join('');
+
+      document.getElementById('quranInput').value = l.quranPages || 0;
+      document.getElementById('kultumTitle').value = l.kultumTitle || '';
+      document.getElementById('kultumSummary').value = l.kultumSummary || '';
+
+      const todayPts = calcPts(l);
+      document.getElementById('siswaTodayPts').textContent = `+${todayPts} poin hari ini`;
+      document.getElementById('siswaDayLabel').textContent = `Malam ke-${selectedDay}`;
+      const lights = ['subuh','dzuhur','ashar','maghrib','isya','puasa','tarawih','sedekah'].filter(k => l[k]).length;
+      document.getElementById('siswaCahayaLabel').textContent = `${lights} dari 8 cahaya`;
+      document.getElementById('siswaStars').textContent = '★'.repeat(Math.min(5, Math.ceil(lights/1.6))) + '☆'.repeat(5 - Math.min(5, Math.ceil(lights/1.6)));
+
+      const total = db.logs.filter(x => x.studentId === currentStudent.id).reduce((s, x) => s + calcPts(x), 0);
+      const hafalPts = db.hafalan.filter(h => h.studentId === currentStudent.id && h.status === 'hafal').length * 15;
+      document.getElementById('siswaTotalPts').textContent = total + hafalPts;
+    }
+
+    function toggleField(k) { const l = getStudentLog(selectedDay); l[k] = !l[k]; saveDB(); renderSiswaLog(); }
+    function changeQuran(d) { const l = getStudentLog(selectedDay); l.quranPages = Math.max(0, Math.min(20, (Number(l.quranPages)||0) + d)); saveDB(); renderSiswaLog(); }
+    function setQuran(v) { const l = getStudentLog(selectedDay); l.quranPages = Math.max(0, Math.min(20, Number(v)||0)); saveDB(); renderSiswaLog(); }
+
+    async function saveCurrentSiswaLog() {
+      const l = getStudentLog(selectedDay);
+      l.kultumTitle = document.getElementById('kultumTitle').value;
+      l.kultumSummary = document.getElementById('kultumSummary').value;
+      l.updatedAtWIB = new Date().toLocaleTimeString('id-ID') + ' WIB';
+      saveDB();
+      const msg = document.getElementById('siswaSaveMsg');
+      if (API_URL) {
+        msg.textContent = 'Menyimpan ke Google Sheets...';
+        try {
+          await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'saveIbadah', ...l }) });
+          msg.textContent = '✓ Tersimpan ke Google Sheets!';
+        } catch (e) { msg.textContent = '⚠ Tersimpan lokal (gagal kirim ke server).'; }
+      } else {
+        msg.textContent = '✓ Tersimpan (Mode Demo) • ' + l.updatedAtWIB;
+      }
+      renderSiswaLog();
+    }
+
+    function renderHafalan() {
+      const list = document.getElementById('hafalanList');
+      let countHafal = 0;
+      list.innerHTML = SURAH_LIST.map(surah => {
+        const h = db.hafalan.find(x => x.studentId === currentStudent.id && x.surah === surah) || { status: 'belum' };
+        if (h.status === 'hafal') countHafal++;
+        return `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="font-semibold text-xs">${surah}</div>
+            <div class="flex gap-1">
+              <button onclick="setHafalan('${surah}','murojaah')" class="px-2 py-1 rounded-lg text-[11px] font-semibold ${h.status==='murojaah'?'bg-amber-500 text-white':'bg-white border border-slate-200 text-slate-600'}">Muroja'ah</button>
+              <button onclick="setHafalan('${surah}','hafal')" class="px-2 py-1 rounded-lg text-[11px] font-semibold ${h.status==='hafal'?'bg-teal-600 text-white':'bg-white border border-slate-200 text-slate-600'}">Hafal</button>
+            </div>
+          </div>`;
+      }).join('');
+      document.getElementById('hafalanCountLabel').textContent = `${countHafal} Hafal`;
+    }
+
+    async function setHafalan(surah, status) {
+      let h = db.hafalan.find(x => x.studentId === currentStudent.id && x.surah === surah);
+      if (!h) { h = { studentId: currentStudent.id, surah, status, note: '' }; db.hafalan.push(h); }
+      else { h.status = status; }
+      saveDB();
+      if (API_URL) {
+        fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'saveHafalan', ...h }) }).catch(()=>{});
+      }
+      renderHafalan();
+      renderSiswaLog();
+    }
+
+    function enterGuru() {
+      currentRole = 'guru';
+      document.getElementById('roleBadge').textContent = 'WALI KELAS';
+      document.getElementById('guruTitle').textContent = 'Rekap ' + currentClass.name;
+      document.getElementById('guruSubtitle').textContent = 'Wali Kelas: ' + (currentClass.teacher || '-');
+      showSection('viewGuru');
+      const stuList = db.students.filter(s => s.classId === currentClass.id);
+      document.getElementById('guruTableBody').innerHTML = stuList.map(s => {
+        const sLogs = db.logs.filter(l => l.studentId === s.id);
+        const pts = sLogs.reduce((a, b) => a + calcPts(b), 0);
+        const pages = sLogs.reduce((a, b) => a + (Number(b.quranPages)||0), 0);
+        const hafal = db.hafalan.filter(h => h.studentId === s.id && h.status === 'hafal').length;
+        const last = sLogs.length ? (sLogs[sLogs.length-1].updatedAtWIB || '-') : '-';
+        return `<tr>
+          <td class="px-4 py-3 font-semibold">${s.name}</td>
+          <td class="px-4 py-3 font-mono text-xs">${s.code}</td>
+          <td class="px-4 py-3 font-bold text-teal-700">${pts + hafal*15}</td>
+          <td class="px-4 py-3">${pages} hlm</td>
+          <td class="px-4 py-3">${hafal} surat</td>
+          <td class="px-4 py-3 text-xs text-slate-500">${last}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function exportGuruCSV() {
+      const stuList = db.students.filter(s => s.classId === currentClass.id);
+      let csv = 'Nama,Kode,Total Poin,Tilawah (Hlm),Surat Hafal
+';
+      stuList.forEach(s => {
+        const sLogs = db.logs.filter(l => l.studentId === s.id);
+        const pts = sLogs.reduce((a, b) => a + calcPts(b), 0);
+        const pages = sLogs.reduce((a, b) => a + (Number(b.quranPages)||0), 0);
+        const hafal = db.hafalan.filter(h => h.studentId === s.id && h.status === 'hafal').length;
+        csv += `"${s.name}",${s.code},${pts + hafal*15},${pages},${hafal}
+`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Rekap_${currentClass.id}.csv`;
+      a.click();
+    }
+
+    function enterAdmin() {
+      currentRole = 'admin';
+      document.getElementById('roleBadge').textContent = 'ADMIN';
+      showSection('viewAdmin');
+      renderAdmin();
+    }
+
+    function renderAdmin() {
+      document.getElementById('adminClassList').innerHTML = db.classes.map(c =>
+        `<div class="flex justify-between p-2 bg-slate-50 rounded-lg border border-slate-100">
+          <span><strong>${c.name}</strong> (${c.teacher})</span>
+          <span class="font-mono font-bold text-teal-700">${c.pin}</span>
+        </div>`
+      ).join('');
+      document.getElementById('newStudentClass').innerHTML = db.classes.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+      document.getElementById('adminStudentList').innerHTML = db.students.map(s =>
+        `<div class="flex justify-between p-2 bg-slate-50 rounded-lg border border-slate-100">
+          <span><strong>${s.name}</strong> (${s.classId})</span>
+          <span class="font-mono font-bold text-amber-700">${s.code}</span>
+        </div>`
+      ).join('');
+    }
+
+    function adminAddClass() {
+      const name = document.getElementById('newClassName').value.trim();
+      const teacher = document.getElementById('newClassTeacher').value.trim();
+      if (!name) return;
+      const id = name.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+      const pin = id + '-' + Math.floor(1000 + Math.random() * 9000);
+      db.classes.push({ id, name, teacher, pin });
+      saveDB(); renderAdmin();
+      document.getElementById('newClassName').value = '';
+      document.getElementById('newClassTeacher').value = '';
+    }
+
+    function adminAddStudent() {
+      const name = document.getElementById('newStudentName').value.trim();
+      const classId = document.getElementById('newStudentClass').value;
+      if (!name) return;
+      const id = 'S' + Date.now();
+      const code = 'RMD-' + classId + '-' + Math.random().toString(36).substring(2,6).toUpperCase();
+      db.students.push({ id, code, name, classId });
+      saveDB(); renderAdmin();
+      document.getElementById('newStudentName').value = '';
+    }
+  </script>
+</body>
+</html>
