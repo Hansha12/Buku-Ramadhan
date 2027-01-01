@@ -250,7 +250,7 @@
       <input type="text" id="loginInput" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold uppercase tracking-wide" placeholder="Masukkan kode / PIN">
       <button onclick="fillDemoCode()" class="w-full text-xs text-teal-700 font-semibold hover:underline text-left">✨ Isi Otomatis Kode Demo</button>
       <div id="loginError" class="text-xs text-rose-600 font-semibold hidden"></div>
-      <button onclick="submitLogin()" class="btn-primary w-full py-2.5 rounded-xl font-bold text-sm">Masuk Sekarang</button>
+      <button onclick="submitLogin()" id="btnSubmitLogin" class="btn-primary w-full py-2.5 rounded-xl font-bold text-sm">Masuk Sekarang</button>
     </div>
   </div>
 
@@ -260,10 +260,10 @@
      * KONFIGURASI BACKEND GOOGLE APPS SCRIPT
      * ================================================================
      * Kosongkan API_URL jika ingin berjalan dalam Mode Demo (localStorage).
-     * Isi dengan Web App URL dari Deploy Code.gs jika sudah terhubung ke
-     * Google Sheets.
+     * Isi dengan Web App URL dari Deploy Code.gs (wajib berakhiran /exec)
+     * jika sudah terhubung ke Google Sheets.
      */
-    const API_URL = "https://script.google.com/macros/s/AKfycbxZMKNGEi1ciRy-CHkLhQrM51q7Ia3LO0EvAOMRKcWLwSs-HrpUVl10Pn9-n5sNKokT/exec";
+    const API_URL = "";
 
     const SURAH_LIST = [
       'Al-Fatihah', 'An-Nas', 'Al-Falaq', 'Al-Ikhlas', 'Al-Lahab',
@@ -301,16 +301,36 @@
       document.getElementById('connectionStatus').textContent = 'Terhubung ke Google Sheets';
     }
 
+    /**
+     * Helper POST yang aman untuk GitHub Pages -> Google Apps Script.
+     * Menggunakan text/plain agar tidak memicu preflight CORS, dan
+     * membaca response sebagai teks terlebih dahulu untuk mendeteksi
+     * jika server mengembalikan halaman HTML error/login Google.
+     */
+    async function postGAS(payload) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
+        redirect: 'follow'
+      });
+      const text = await res.text();
+      if (text.trim().startsWith('<')) {
+        throw new Error('Server mengembalikan HTML (bukan JSON). Pastikan Deploy Web App di Apps Script disetel "Who has access: Anyone" dan URL berakhiran /exec.');
+      }
+      return JSON.parse(text);
+    }
+
     function loadDB() {
       try {
-        const raw = localStorage.getItem('buku_ramadhan_zip_v1');
+        const raw = localStorage.getItem('buku_ramadhan_zip_v2');
         return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(DEFAULT_DB));
       } catch (e) {
         return JSON.parse(JSON.stringify(DEFAULT_DB));
       }
     }
     function saveDB() {
-      localStorage.setItem('buku_ramadhan_zip_v1', JSON.stringify(db));
+      localStorage.setItem('buku_ramadhan_zip_v2', JSON.stringify(db));
     }
 
     function calcPts(l) {
@@ -358,29 +378,47 @@
     async function submitLogin() {
       const val = document.getElementById('loginInput').value.trim();
       const errEl = document.getElementById('loginError');
+      const btn = document.getElementById('btnSubmitLogin');
       errEl.classList.add('hidden');
 
+      if (!val) {
+        errEl.textContent = 'Mohon masukkan kode atau PIN terlebih dahulu.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
       if (API_URL) {
+        btn.disabled = true;
+        btn.textContent = 'Memeriksa...';
         try {
           const action = modalRole === 'siswa' ? 'loginSiswa' : (modalRole === 'guru' ? 'loginGuru' : 'loginAdmin');
           const payload = modalRole === 'siswa' ? { action, kode: val } : { action, pin: val };
-          const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
-          const data = await res.json();
-          if (!data.ok) { errEl.textContent = data.error; errEl.classList.remove('hidden'); return; }
+          const data = await postGAS(payload);
+          if (!data.ok) {
+            errEl.textContent = data.error || 'Kode / PIN tidak valid.';
+            errEl.classList.remove('hidden');
+            return;
+          }
           if (modalRole === 'siswa') {
             currentStudent = data.student; currentClass = data.classInfo;
-            db.logs = data.logs; db.hafalan = data.hafalan; db.config = data.config;
+            db.logs = data.logs || []; db.hafalan = data.hafalan || []; db.config = data.config || db.config;
             enterSiswa();
           } else if (modalRole === 'guru') {
-            currentClass = data.classInfo; db.students = data.students; db.logs = data.logs; db.hafalan = data.hafalan;
+            currentClass = data.classInfo; db.students = data.students || []; db.logs = data.logs || []; db.hafalan = data.hafalan || [];
             enterGuru();
           } else {
-            db = data.data; enterAdmin();
+            db = data.data || db;
+            enterAdmin();
           }
           closeLoginModal();
           return;
         } catch (e) {
-          errEl.textContent = 'Gagal terhubung ke server Apps Script.'; errEl.classList.remove('hidden'); return;
+          errEl.textContent = e.message || 'Gagal terhubung ke server Apps Script.';
+          errEl.classList.remove('hidden');
+          return;
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Masuk Sekarang';
         }
       }
 
@@ -396,7 +434,11 @@
         if (!cls) { errEl.textContent = 'PIN Kelas tidak valid.'; errEl.classList.remove('hidden'); return; }
         currentClass = cls; enterGuru();
       } else {
-        if (val !== String(db.config.adminPin)) { errEl.textContent = 'Master PIN Admin salah.'; errEl.classList.remove('hidden'); return; }
+        if (val.toUpperCase() !== String(db.config.adminPin).trim().toUpperCase()) {
+          errEl.textContent = 'Master PIN Admin salah.';
+          errEl.classList.remove('hidden');
+          return;
+        }
         enterAdmin();
       }
       closeLoginModal();
@@ -406,7 +448,7 @@
       currentRole = 'siswa';
       document.getElementById('roleBadge').textContent = 'SISWA';
       document.getElementById('siswaName').textContent = currentStudent.name;
-      document.getElementById('siswaClass').textContent = currentClass.name + ' • ' + db.config.schoolName;
+      document.getElementById('siswaClass').textContent = (currentClass.name || currentStudent.classId) + ' • ' + db.config.schoolName;
       selectedDay = Number(db.config.currentDay || 5);
       showSection('viewSiswa');
       renderSiswaDays();
@@ -485,9 +527,15 @@
       if (API_URL) {
         msg.textContent = 'Menyimpan ke Google Sheets...';
         try {
-          await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'saveIbadah', ...l }) });
-          msg.textContent = '✓ Tersimpan ke Google Sheets!';
-        } catch (e) { msg.textContent = '⚠ Tersimpan lokal (gagal kirim ke server).'; }
+          const res = await postGAS({ action: 'saveIbadah', ...l });
+          if (res.ok) {
+            msg.textContent = '✓ Tersimpan ke Google Sheets • ' + (res.updatedAtWIB || l.updatedAtWIB);
+          } else {
+            msg.textContent = '⚠ ' + (res.error || 'Gagal menyimpan ke server.');
+          }
+        } catch (e) {
+          msg.textContent = '⚠ Tersimpan lokal (' + e.message + ')';
+        }
       } else {
         msg.textContent = '✓ Tersimpan (Mode Demo) • ' + l.updatedAtWIB;
       }
@@ -518,7 +566,7 @@
       else { h.status = status; }
       saveDB();
       if (API_URL) {
-        fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'saveHafalan', ...h }) }).catch(()=>{});
+        postGAS({ action: 'saveHafalan', ...h }).catch(()=>{});
       }
       renderHafalan();
       renderSiswaLog();
@@ -550,15 +598,13 @@
 
     function exportGuruCSV() {
       const stuList = db.students.filter(s => s.classId === currentClass.id);
-      let csv = 'Nama,Kode,Total Poin,Tilawah (Hlm),Surat Hafal
-';
+      let csv = 'Nama,Kode,Total Poin,Tilawah (Hlm),Surat Hafal\n';
       stuList.forEach(s => {
         const sLogs = db.logs.filter(l => l.studentId === s.id);
         const pts = sLogs.reduce((a, b) => a + calcPts(b), 0);
         const pages = sLogs.reduce((a, b) => a + (Number(b.quranPages)||0), 0);
         const hafal = db.hafalan.filter(h => h.studentId === s.id && h.status === 'hafal').length;
-        csv += `"${s.name}",${s.code},${pts + hafal*15},${pages},${hafal}
-`;
+        csv += `"${s.name}",${s.code},${pts + hafal*15},${pages},${hafal}\n`;
       });
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
@@ -590,25 +636,39 @@
       ).join('');
     }
 
-    function adminAddClass() {
+    async function adminAddClass() {
       const name = document.getElementById('newClassName').value.trim();
       const teacher = document.getElementById('newClassTeacher').value.trim();
       if (!name) return;
-      const id = name.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
-      const pin = id + '-' + Math.floor(1000 + Math.random() * 9000);
-      db.classes.push({ id, name, teacher, pin });
+      if (API_URL) {
+        try {
+          const res = await postGAS({ action: 'addClass', name, teacher });
+          if (res.ok && res.classInfo) { db.classes.push(res.classInfo); }
+        } catch (e) { alert('Gagal menambah kelas: ' + e.message); return; }
+      } else {
+        const id = name.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+        const pin = id + '-' + Math.floor(1000 + Math.random() * 9000);
+        db.classes.push({ id, name, teacher, pin });
+      }
       saveDB(); renderAdmin();
       document.getElementById('newClassName').value = '';
       document.getElementById('newClassTeacher').value = '';
     }
 
-    function adminAddStudent() {
+    async function adminAddStudent() {
       const name = document.getElementById('newStudentName').value.trim();
       const classId = document.getElementById('newStudentClass').value;
       if (!name) return;
-      const id = 'S' + Date.now();
-      const code = 'RMD-' + classId + '-' + Math.random().toString(36).substring(2,6).toUpperCase();
-      db.students.push({ id, code, name, classId });
+      if (API_URL) {
+        try {
+          const res = await postGAS({ action: 'addStudent', name, classId });
+          if (res.ok && res.student) { db.students.push(res.student); }
+        } catch (e) { alert('Gagal menambah siswa: ' + e.message); return; }
+      } else {
+        const id = 'S' + Date.now();
+        const code = 'RMD-' + classId + '-' + Math.random().toString(36).substring(2,6).toUpperCase();
+        db.students.push({ id, code, name, classId });
+      }
       saveDB(); renderAdmin();
       document.getElementById('newStudentName').value = '';
     }
