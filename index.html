@@ -12,6 +12,19 @@
     .btn-primary { background: #0d9488; color: #fff; }
     .btn-primary:hover { background: #0f766e; }
     .card { background: #fff; border: 1px solid #dce7e3; border-radius: 1rem; }
+
+    /* Lampu & Cahaya Kampung Malam */
+    .lamp-glow { transition: all 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .lamp-off { opacity: 0.12; filter: none; }
+    .lamp-on { opacity: 1; filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.95)); }
+    .window-off { fill: #1e3f3a; transition: fill 0.35s ease, filter 0.35s ease; }
+    .window-on { fill: #fde047; filter: drop-shadow(0 0 6px rgba(253, 224, 71, 0.9)); transition: fill 0.35s ease, filter 0.35s ease; }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.65; transform: scale(0.95); }
+      50% { opacity: 1; transform: scale(1.1); }
+    }
+    .star-twinkle { animation: twinkle 2.4s ease-in-out infinite; transform-origin: center; }
+    .lantern-sway { transform-box: fill-box; transform-origin: top center; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -34,16 +47,16 @@
   </header>
 
   <!-- MAIN CONTAINER -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5">
 
     <!-- 1. LANDING PAGE -->
-    <section id="viewLanding" class="space-y-8">
+    <section id="viewLanding" class="space-y-6">
       <div class="bg-emerald-night text-white rounded-3xl p-6 md:p-10 shadow-lg relative overflow-hidden">
-        <div class="max-w-2xl space-y-4 relative z-10">
+        <div class="max-w-2xl space-y-3 relative z-10">
           <span class="inline-block text-xs font-semibold tracking-wide bg-amber-400/20 text-amber-300 border border-amber-300/30 px-3 py-1 rounded-full">
             Edisi Ramadhan 1448 H / 2027 • Tema Emerald Oasis
           </span>
-          <h1 class="text-3xl md:text-4xl font-extrabold leading-tight">
+          <h1 class="text-2xl md:text-4xl font-extrabold leading-tight">
             Catat Ibadah Harian, Pantau Hafalan, &amp; Rekap Nilai Otomatis
           </h1>
           <p class="text-teal-100 text-sm md:text-base">
@@ -53,7 +66,7 @@
       </div>
 
       <!-- KEUNGGULAN -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         <div class="card p-4 space-y-1">
           <div class="text-xl">🔑</div>
           <h3 class="font-bold text-sm">Tanpa Email &amp; Password</h3>
@@ -78,8 +91,8 @@
 
       <!-- 3 TOMBOL LOGIN PERAN -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="card p-6 flex flex-col justify-between space-y-4">
-          <div class="space-y-2">
+        <div class="card p-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-1.5">
             <div class="w-10 h-10 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center text-xl">📱</div>
             <h2 class="font-bold text-lg">Masuk Siswa</h2>
             <p class="text-xs text-slate-600">Gunakan Kode Kartu Siswa (contoh: <code>RMD-7A23-V2V2</code>) untuk mengisi ibadah harian &amp; hafalan.</p>
@@ -87,8 +100,8 @@
           <button onclick="openLoginModal('siswa')" class="btn-primary w-full py-2.5 rounded-xl font-semibold text-sm">Login Siswa</button>
         </div>
 
-        <div class="card p-6 flex flex-col justify-between space-y-4">
-          <div class="space-y-2">
+        <div class="card p-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-1.5">
             <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl">👩‍🏫</div>
             <h2 class="font-bold text-lg">Masuk Wali Kelas</h2>
             <p class="text-xs text-slate-600">Gunakan PIN Khusus Kelas (contoh: <code>7A-8821</code>) untuk memantau rekap &amp; unduh CSV.</p>
@@ -96,8 +109,8 @@
           <button onclick="openLoginModal('guru')" class="bg-slate-800 hover:bg-slate-900 text-white w-full py-2.5 rounded-xl font-semibold text-sm">Login Wali Kelas</button>
         </div>
 
-        <div class="card p-6 flex flex-col justify-between space-y-4">
-          <div class="space-y-2">
+        <div class="card p-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-1.5">
             <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl">🏫</div>
             <h2 class="font-bold text-lg">Masuk Admin Sekolah</h2>
             <p class="text-xs text-slate-600">Kelola kelas, PIN guru, direktori siswa, dan pengaturan tanggal 1 Ramadhan (PIN demo: <code>ADMIN2027</code>).</p>
@@ -111,43 +124,163 @@
       </p>
     </section>
 
-    <!-- 2. VIEW SISWA -->
-    <section id="viewSiswa" class="hidden space-y-5 max-w-xl mx-auto">
-      <div class="bg-emerald-night text-white rounded-3xl p-5 shadow space-y-3">
-        <div class="flex items-start justify-between">
-          <div>
-            <h2 class="text-xl font-bold" id="siswaName">-</h2>
-            <p class="text-xs text-teal-200" id="siswaClass">-</p>
+    <!-- 2. VIEW SISWA (MOBILE FIRST) -->
+    <section id="viewSiswa" class="hidden space-y-4 max-w-md mx-auto pb-8">
+
+      <!-- KARTU KAMPUNG MALAM & PROGRES LAMPU MENYALA -->
+      <div class="bg-emerald-night text-white rounded-3xl overflow-hidden shadow-lg">
+        <!-- Info Siswa -->
+        <div class="px-4 pt-4 pb-2 flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <h2 class="text-base font-bold truncate" id="siswaName">-</h2>
+            <p class="text-[11px] text-teal-200 truncate" id="siswaClass">-</p>
           </div>
-          <div class="text-right">
-            <div class="text-2xl font-extrabold text-amber-400" id="siswaTotalPts">0</div>
-            <div class="text-[10px] uppercase tracking-wider text-teal-200">Total Poin</div>
+          <div class="text-right shrink-0">
+            <div class="text-xl font-extrabold text-amber-400 leading-none" id="siswaTotalPts">0</div>
+            <div class="text-[10px] uppercase tracking-wider text-teal-200 mt-0.5">Total Poin</div>
           </div>
         </div>
-        <!-- Mini SVG Kampung Malam -->
-        <div class="bg-black/20 rounded-2xl p-3 flex items-center justify-between">
-          <div class="text-xs">
-            <div class="font-semibold text-amber-300" id="siswaDayLabel">Malam ke-5</div>
-            <div class="text-teal-100" id="siswaCahayaLabel">0 dari 8 cahaya</div>
+
+        <!-- Baris Status Malam & Cahaya -->
+        <div class="px-4 pb-2 flex items-center justify-between text-[11px]">
+          <span class="font-semibold text-amber-300" id="siswaDayLabel">Malam ke-5</span>
+          <span class="font-semibold text-teal-100" id="siswaCahayaLabel">0 dari 9 cahaya</span>
+        </div>
+
+        <!-- ILUSTRASI SVG KAMPUNG MALAM (LAMPU MENYALA DINAMIS) -->
+        <div class="relative w-full">
+          <svg id="villageSvg" viewBox="0 0 360 155" class="w-full h-auto block" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#071b18"/>
+                <stop offset="65%" stop-color="#113832"/>
+                <stop offset="100%" stop-color="#1b4d44"/>
+              </linearGradient>
+              <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fde68a" stop-opacity="0.45"/>
+                <stop offset="100%" stop-color="#fde68a" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="lampHalo" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.75"/>
+                <stop offset="100%" stop-color="#fbbf24" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+
+            <!-- Langit -->
+            <rect width="360" height="155" fill="url(#skyGrad)"/>
+
+            <!-- Bintang Kiri Atas (nyala saat >=1 cahaya) -->
+            <g id="svgStar1" class="lamp-glow lamp-off">
+              <path d="M52 24 L54.5 31 L61.5 33.5 L54.5 36 L52 43 L49.5 36 L42.5 33.5 L49.5 31 Z" fill="#fde68a"/>
+            </g>
+            <!-- Bintang Kecil Tengah -->
+            <g id="svgStar2" class="lamp-glow lamp-off">
+              <circle cx="150" cy="22" r="2.2" fill="#fef08a"/>
+              <circle cx="215" cy="18" r="1.8" fill="#fef08a"/>
+            </g>
+
+            <!-- Bulan Sabit -->
+            <g id="svgMoon" class="lamp-glow lamp-on">
+              <circle cx="298" cy="36" r="24" fill="url(#moonGlow)"/>
+              <path d="M306 20 A16 16 0 1 0 306 52 A12 12 0 1 1 306 20 Z" fill="#fde68a"/>
+            </g>
+
+            <!-- Awan tipis -->
+            <ellipse cx="115" cy="36" rx="28" ry="6" fill="#ffffff" opacity="0.06"/>
+            <ellipse cx="238" cy="44" rx="24" ry="5" fill="#ffffff" opacity="0.06"/>
+
+            <!-- Bukit / Tanah -->
+            <path d="M0 128 Q90 112 180 124 Q270 114 360 128 L360 155 L0 155 Z" fill="#061714"/>
+
+            <!-- Pohon Kurma Kiri -->
+            <g>
+              <path d="M26 126 Q29 108 25 94" stroke="#0d2b26" stroke-width="4" fill="none" stroke-linecap="round"/>
+              <path d="M25 94 Q12 90 6 98" stroke="#134e4a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+              <path d="M25 94 Q18 82 10 86" stroke="#134e4a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+              <path d="M25 94 Q34 84 42 90" stroke="#134e4a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+              <path d="M25 94 Q38 94 42 103" stroke="#134e4a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            </g>
+
+            <!-- Menara Masjid -->
+            <rect x="64" y="64" width="16" height="62" rx="2" fill="#0c2a25"/>
+            <path d="M62 64 L72 48 L82 64 Z" fill="#134e4a"/>
+            <circle cx="72" cy="46" r="2.2" fill="#fbbf24"/>
+            <!-- Jendela Menara (Subuh) -->
+            <rect id="light-subuh" x="68.5" y="72" width="7" height="11" rx="3.5" class="window-off"/>
+
+            <!-- Bangunan Masjid Utama -->
+            <path d="M88 94 Q118 52 148 94 Z" fill="#0f3530"/>
+            <rect x="117" y="47" width="2" height="10" fill="#fbbf24"/>
+            <rect x="82" y="92" width="72" height="36" rx="2" fill="#0c2a25"/>
+            <!-- 3 Pintu / Jendela Masjid -->
+            <rect id="light-dzuhur" x="92" y="102" width="11" height="20" rx="5.5" class="window-off"/>
+            <rect id="light-ashar" x="112" y="99" width="12" height="29" rx="6" class="window-off"/>
+            <rect id="light-maghrib" x="133" y="102" width="11" height="20" rx="5.5" class="window-off"/>
+
+            <!-- Tali Lentera Gantung (dari Masjid ke Rumah) -->
+            <path d="M154 96 Q205 110 256 96" stroke="#336b62" stroke-width="1.2" fill="none" opacity="0.7"/>
+
+            <!-- 3 Lentera Gantung (Puasa, Tarawih, Sedekah) -->
+            <g id="light-puasa" class="lamp-glow lamp-off lantern-sway">
+              <circle cx="176" cy="108" r="14" fill="url(#lampHalo)"/>
+              <line x1="176" y1="100" x2="176" y2="104" stroke="#fde68a" stroke-width="1"/>
+              <rect x="172" y="104" width="8" height="10" rx="3" fill="#f59e0b"/>
+              <rect x="174" y="106" width="4" height="6" rx="1.5" fill="#fef08a"/>
+            </g>
+            <g id="light-tarawih" class="lamp-glow lamp-off lantern-sway">
+              <circle cx="205" cy="112" r="15" fill="url(#lampHalo)"/>
+              <line x1="205" y1="103" x2="205" y2="107" stroke="#fde68a" stroke-width="1"/>
+              <rect x="200.5" y="107" width="9" height="11" rx="3.5" fill="#f59e0b"/>
+              <rect x="202.5" y="109" width="5" height="7" rx="2" fill="#fef08a"/>
+            </g>
+            <g id="light-sedekah" class="lamp-glow lamp-off lantern-sway">
+              <circle cx="234" cy="108" r="14" fill="url(#lampHalo)"/>
+              <line x1="234" y1="100" x2="234" y2="104" stroke="#fde68a" stroke-width="1"/>
+              <rect x="230" y="104" width="8" height="10" rx="3" fill="#f59e0b"/>
+              <rect x="232" y="106" width="4" height="6" rx="1.5" fill="#fef08a"/>
+            </g>
+
+            <!-- Rumah Kampung Kanan 1 -->
+            <path d="M250 100 L276 84 L302 100 Z" fill="#134e4a"/>
+            <rect x="255" y="100" width="42" height="28" fill="#0c2a25"/>
+            <!-- Jendela Rumah 1 (Isya) -->
+            <rect id="light-isya" x="269" y="107" width="14" height="12" rx="2" class="window-off"/>
+
+            <!-- Rumah Kampung Kanan 2 -->
+            <path d="M298 104 L323 90 L348 104 Z" fill="#115e59"/>
+            <rect x="303" y="104" width="40" height="24" fill="#0c2a25"/>
+            <!-- Jendela Rumah 2 (Tilawah Al-Quran) -->
+            <rect id="light-quran" x="310" y="110" width="10" height="10" rx="2" class="window-off"/>
+            <rect id="light-quran2" x="326" y="110" width="10" height="10" rx="2" class="window-off"/>
+          </svg>
+        </div>
+
+        <!-- Pesan Motivasi & Bar Progres Lampu -->
+        <div class="bg-[#eaf2ef] text-[#0f2e2b] px-4 pt-3 pb-3 space-y-2.5">
+          <div class="text-center text-xs font-bold" id="villageMessage">
+            Ayo nyalakan lampu kampung malam ini!
           </div>
-          <div id="siswaStars" class="text-lg tracking-widest text-amber-400">☆☆☆☆☆</div>
+
+          <!-- 9 Titik Progres Lampu -->
+          <div class="grid grid-cols-9 gap-1.5" id="lampDots"></div>
+
+          <!-- Pemilih Hari (1-30) dengan Penguncian Masa Depan -->
+          <div class="pt-1 flex items-center justify-between text-[11px] text-slate-600">
+            <span>Pilih Hari Ramadhan:</span>
+            <label class="flex items-center gap-1 cursor-pointer">
+              <input type="checkbox" id="toggleUnlockDemo" onchange="renderSiswaDays()" class="accent-teal-600">
+              <span class="font-semibold text-teal-800">Buka Kunci Demo</span>
+            </label>
+          </div>
+          <div id="siswaDayStrip" class="flex gap-1.5 overflow-x-auto pb-1"></div>
         </div>
-        <!-- Pemilih Hari (1-30) dengan Penguncian Masa Depan -->
-        <div class="flex items-center justify-between text-xs pt-1">
-          <span class="text-teal-200">Pilih Hari Ramadhan:</span>
-          <label class="flex items-center gap-1.5 cursor-pointer">
-            <input type="checkbox" id="toggleUnlockDemo" onchange="renderSiswaDays()" class="accent-amber-400">
-            <span class="text-[11px] text-amber-200">Buka Kunci Demo</span>
-          </label>
-        </div>
-        <div id="siswaDayStrip" class="flex gap-1.5 overflow-x-auto pb-1"></div>
       </div>
 
       <!-- Salat 5 Waktu -->
       <div class="card p-4 space-y-3">
         <div class="flex items-center justify-between">
           <h3 class="font-bold text-sm">Salat Lima Waktu</h3>
-          <span class="text-xs font-semibold text-teal-700" id="siswaTodayPts">+0 poin hari ini</span>
+          <span class="text-xs font-bold text-amber-600" id="siswaTodayPts">+0 poin hari ini</span>
         </div>
         <div class="grid grid-cols-5 gap-2" id="prayerGrid"></div>
       </div>
@@ -155,7 +288,7 @@
       <!-- Amalan Utama -->
       <div class="card p-4 space-y-3">
         <h3 class="font-bold text-sm">Amalan Utama</h3>
-        <div class="grid grid-cols-3 gap-2" id="amalanGrid"></div>
+        <div class="grid grid-cols-2 gap-2" id="amalanGrid"></div>
       </div>
 
       <!-- Bacaan Al-Quran -->
@@ -165,18 +298,27 @@
           <span class="text-xs text-slate-500">2 poin/halaman (maks. 20)</span>
         </div>
         <div class="flex items-center gap-3">
-          <button onclick="changeQuran(-1)" class="w-10 h-10 rounded-xl bg-slate-100 font-bold text-lg">-</button>
-          <input type="number" id="quranInput" min="0" max="20" value="0" onchange="setQuran(this.value)" class="flex-1 text-center border border-slate-200 rounded-xl py-2 font-bold text-lg">
-          <button onclick="changeQuran(1)" class="w-10 h-10 rounded-xl bg-teal-600 text-white font-bold text-lg">+</button>
+          <button onclick="changeQuran(-1)" class="w-11 h-11 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-xl">-</button>
+          <div class="flex-1 flex items-center justify-center border border-slate-200 rounded-xl py-2 px-3 bg-slate-50">
+            <input type="number" id="quranInput" min="0" max="20" value="0" onchange="setQuran(this.value)" class="w-14 text-center bg-transparent font-extrabold text-lg outline-none">
+            <span class="text-xs text-slate-500 font-medium">halaman</span>
+          </div>
+          <button onclick="changeQuran(1)" class="w-11 h-11 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xl">+</button>
+        </div>
+        <div class="grid grid-cols-4 gap-1.5">
+          <button onclick="setQuran(1)" class="py-1.5 rounded-lg text-[11px] font-semibold bg-teal-50 text-teal-800 border border-teal-100">1 hlm</button>
+          <button onclick="setQuran(2)" class="py-1.5 rounded-lg text-[11px] font-semibold bg-teal-50 text-teal-800 border border-teal-100">2 hlm</button>
+          <button onclick="setQuran(5)" class="py-1.5 rounded-lg text-[11px] font-semibold bg-teal-50 text-teal-800 border border-teal-100">5 hlm</button>
+          <button onclick="setQuran(20)" class="py-1.5 rounded-lg text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">1 Juz</button>
         </div>
       </div>
 
       <!-- Kultum -->
-      <div class="card p-4 space-y-2">
+      <div class="card p-4 space-y-2.5">
         <h3 class="font-bold text-sm">Jurnal Kultum / Hikmah</h3>
-        <input type="text" id="kultumTitle" placeholder="Judul kultum / ceramah..." class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm">
-        <textarea id="kultumSummary" rows="2" placeholder="Ringkasan singkat..." class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"></textarea>
-        <button onclick="saveCurrentSiswaLog()" class="btn-primary w-full py-2.5 rounded-xl font-bold text-sm">Simpan Ibadah Hari Ini</button>
+        <input type="text" id="kultumTitle" placeholder="Judul kultum / ceramah..." class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm">
+        <textarea id="kultumSummary" rows="2" placeholder="Ringkasan singkat..." class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm"></textarea>
+        <button onclick="saveCurrentSiswaLog()" class="btn-primary w-full py-3 rounded-xl font-bold text-sm shadow-sm">Simpan Ibadah Hari Ini</button>
         <div id="siswaSaveMsg" class="text-xs text-center text-teal-700 font-semibold"></div>
       </div>
 
@@ -263,7 +405,7 @@
      * Isi dengan Web App URL dari Deploy Code.gs (wajib berakhiran /exec)
      * jika sudah terhubung ke Google Sheets.
      */
-    const API_URL = "https://script.google.com/macros/s/AKfycbxZMKNGEi1ciRy-CHkLhQrM51q7Ia3LO0EvAOMRKcWLwSs-HrpUVl10Pn9-n5sNKokT/exec";
+    const API_URL = "";
 
     const SURAH_LIST = [
       'Al-Fatihah', 'An-Nas', 'Al-Falaq', 'Al-Ikhlas', 'Al-Lahab',
@@ -301,12 +443,6 @@
       document.getElementById('connectionStatus').textContent = 'Terhubung ke Google Sheets';
     }
 
-    /**
-     * Helper POST yang aman untuk GitHub Pages -> Google Apps Script.
-     * Menggunakan text/plain agar tidak memicu preflight CORS, dan
-     * membaca response sebagai teks terlebih dahulu untuk mendeteksi
-     * jika server mengembalikan halaman HTML error/login Google.
-     */
     async function postGAS(payload) {
       const res = await fetch(API_URL, {
         method: 'POST',
@@ -323,14 +459,14 @@
 
     function loadDB() {
       try {
-        const raw = localStorage.getItem('buku_ramadhan_zip_v2');
+        const raw = localStorage.getItem('buku_ramadhan_zip_v3');
         return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(DEFAULT_DB));
       } catch (e) {
         return JSON.parse(JSON.stringify(DEFAULT_DB));
       }
     }
     function saveDB() {
-      localStorage.setItem('buku_ramadhan_zip_v2', JSON.stringify(db));
+      localStorage.setItem('buku_ramadhan_zip_v3', JSON.stringify(db));
     }
 
     function calcPts(l) {
@@ -473,7 +609,7 @@
       for (let d = 1; d <= 30; d++) {
         const locked = !unlocked && d > curDay;
         const btn = document.createElement('button');
-        btn.className = `min-w-[34px] h-9 rounded-xl text-xs font-bold border ${d === selectedDay ? 'bg-amber-400 text-teal-950 border-amber-300' : (locked ? 'bg-white/5 text-white/30 border-white/10 cursor-not-allowed' : 'bg-white/10 text-white border-white/20')}`;
+        btn.className = `min-w-[34px] h-9 rounded-xl text-xs font-bold border shrink-0 transition ${d === selectedDay ? 'bg-teal-800 text-white border-teal-900 shadow-sm' : (locked ? 'bg-slate-200/70 text-slate-400 border-slate-200 cursor-not-allowed' : 'bg-white text-teal-900 border-teal-200 hover:bg-teal-50')}`;
         btn.textContent = d;
         btn.disabled = locked;
         btn.onclick = () => { selectedDay = d; renderSiswaDays(); renderSiswaLog(); };
@@ -481,19 +617,82 @@
       }
     }
 
+    function updateVillageLights(l) {
+      const mapWin = [
+        ['light-subuh', l.subuh],
+        ['light-dzuhur', l.dzuhur],
+        ['light-ashar', l.ashar],
+        ['light-maghrib', l.maghrib],
+        ['light-isya', l.isya],
+        ['light-quran', Number(l.quranPages) > 0],
+        ['light-quran2', Number(l.quranPages) > 0]
+      ];
+      mapWin.forEach(([id, on]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.setAttribute('class', on ? 'window-on' : 'window-off');
+      });
+
+      const mapLantern = [
+        ['light-puasa', l.puasa],
+        ['light-tarawih', l.tarawih],
+        ['light-sedekah', l.sedekah]
+      ];
+      mapLantern.forEach(([id, on]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.setAttribute('class', `lamp-glow lantern-sway ${on ? 'lamp-on' : 'lamp-off'}`);
+      });
+
+      const items = [
+        l.subuh, l.dzuhur, l.ashar, l.maghrib, l.isya,
+        l.puasa, l.tarawih, l.sedekah, Number(l.quranPages) > 0
+      ];
+      const litCount = items.filter(Boolean).length;
+
+      // Bintang ikut menyala bertahap
+      const star1 = document.getElementById('svgStar1');
+      const star2 = document.getElementById('svgStar2');
+      if (star1) star1.setAttribute('class', `lamp-glow ${litCount >= 1 ? 'lamp-on star-twinkle' : 'lamp-off'}`);
+      if (star2) star2.setAttribute('class', `lamp-glow ${litCount >= 5 ? 'lamp-on star-twinkle' : 'lamp-off'}`);
+
+      // Status & pesan motivasi
+      document.getElementById('siswaCahayaLabel').textContent = `${litCount} dari 9 cahaya`;
+      const msgEl = document.getElementById('villageMessage');
+      if (litCount === 9) {
+        msgEl.textContent = 'Alhamdulillah, seluruh kampung benderang malam ini!';
+      } else if (litCount >= 5) {
+        msgEl.textContent = 'Hebat! Kampung semakin terang, lanjutkan ibadahmu!';
+      } else if (litCount >= 1) {
+        msgEl.textContent = `${litCount} lampu sudah menyala, yuk nyalakan sisanya!`;
+      } else {
+        msgEl.textContent = 'Ayo centang ibadah hari ini untuk menyalakan lampu kampung!';
+      }
+
+      // 9 Titik Progres Lampu
+      document.getElementById('lampDots').innerHTML = items.map((on, idx) => `
+        <div class="h-8 rounded-full flex flex-col items-center justify-center text-[11px] font-bold transition ${on ? 'bg-teal-900 text-amber-300 shadow-sm' : 'bg-white text-slate-400 border border-slate-200'}">
+          <span>${idx + 1}</span>
+          <span class="w-1.5 h-1.5 rounded-full mt-0.5 ${on ? 'bg-amber-400 shadow-[0_0_6px_#fbbf24]' : 'bg-slate-200'}"></span>
+        </div>
+      `).join('');
+    }
+
     function renderSiswaLog() {
       const l = getStudentLog(selectedDay);
       const prayers = [['subuh','Subuh'],['dzuhur','Dzuhur'],['ashar','Ashar'],['maghrib','Maghrib'],['isya','Isya']];
       document.getElementById('prayerGrid').innerHTML = prayers.map(([k, lbl]) => `
-        <button onclick="toggleField('${k}')" class="py-3 rounded-xl text-xs font-bold border transition ${l[k] ? 'bg-teal-600 text-white border-teal-700' : 'bg-slate-50 text-slate-600 border-slate-200'}">
-          ${l[k] ? '✓' : '○'}<br>${lbl}
+        <button onclick="toggleField('${k}')" class="pt-3 pb-2.5 px-1 rounded-t-full rounded-b-2xl flex flex-col items-center gap-1.5 border transition active:scale-95 ${l[k] ? 'bg-[#0f2e2b] text-white border-[#0f2e2b] shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200'}">
+          <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold ${l[k] ? 'bg-amber-400 text-[#0f2e2b]' : 'bg-slate-200 text-slate-400'}">${l[k] ? '✓' : ''}</span>
+          <span class="text-[11px] font-bold leading-none">${lbl}</span>
         </button>
       `).join('');
 
-      const amalans = [['puasa','Puasa'],['tarawih','Tarawih'],['sedekah','Sedekah']];
-      document.getElementById('amalanGrid').innerHTML = amalans.map(([k, lbl]) => `
-        <button onclick="toggleField('${k}')" class="py-2.5 rounded-xl text-xs font-bold border transition ${l[k] ? 'bg-amber-500 text-white border-amber-600' : 'bg-slate-50 text-slate-600 border-slate-200'}">
-          ${l[k] ? '● ' : '○ '}${lbl}
+      const amalans = [['puasa','Puasa penuh'],['tarawih','Salat Tarawih'],['sedekah','Sedekah / berbagi']];
+      document.getElementById('amalanGrid').innerHTML = amalans.map(([k, lbl], i) => `
+        <button onclick="toggleField('${k}')" class="${i === 2 ? 'col-span-2' : ''} py-3 px-3 rounded-2xl text-xs font-bold border flex items-center justify-center gap-2 transition active:scale-[0.99] ${l[k] ? 'bg-teal-700 text-white border-teal-800 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200'}">
+          <span class="w-2.5 h-2.5 rounded-full ${l[k] ? 'bg-amber-300 shadow-[0_0_6px_#fde047]' : 'bg-slate-300'}"></span>
+          ${lbl}
         </button>
       `).join('');
 
@@ -504,9 +703,8 @@
       const todayPts = calcPts(l);
       document.getElementById('siswaTodayPts').textContent = `+${todayPts} poin hari ini`;
       document.getElementById('siswaDayLabel').textContent = `Malam ke-${selectedDay}`;
-      const lights = ['subuh','dzuhur','ashar','maghrib','isya','puasa','tarawih','sedekah'].filter(k => l[k]).length;
-      document.getElementById('siswaCahayaLabel').textContent = `${lights} dari 8 cahaya`;
-      document.getElementById('siswaStars').textContent = '★'.repeat(Math.min(5, Math.ceil(lights/1.6))) + '☆'.repeat(5 - Math.min(5, Math.ceil(lights/1.6)));
+
+      updateVillageLights(l);
 
       const total = db.logs.filter(x => x.studentId === currentStudent.id).reduce((s, x) => s + calcPts(x), 0);
       const hafalPts = db.hafalan.filter(h => h.studentId === currentStudent.id && h.status === 'hafal').length * 15;
