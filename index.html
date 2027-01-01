@@ -542,6 +542,7 @@
       const litCount = items.filter(Boolean).length;
       document.getElementById('svgStar1').setAttribute('class', `lamp-glow ${litCount>=1?'lamp-on star-twinkle':'lamp-off'}`);
       document.getElementById('svgStar2').setAttribute('class', `lamp-glow ${litCount>=5?'lamp-on star-twinkle':'lamp-off'}`);
+      document.getElementById('svgMoon').setAttribute('class', `lamp-glow ${litCount >= 3 ? 'lamp-on' : 'lamp-off'}`);
       document.getElementById('siswaCahayaLabel').textContent = `${litCount} dari 9 cahaya`;
       document.getElementById('villageMessage').textContent = litCount === 9 ? 'Alhamdulillah, seluruh kampung benderang malam ini!' : `${litCount} lampu menyala, lanjutkan ibadahmu!`;
       document.getElementById('lampDots').innerHTML = items.map((on,i) => `
