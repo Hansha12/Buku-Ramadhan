@@ -144,7 +144,7 @@
               <circle cx="150" cy="22" r="2.2" fill="#fef08a"/>
               <circle cx="215" cy="18" r="1.8" fill="#fef08a"/>
             </g>
-            <g id="svgMoon" class="lamp-glow lamp-on">
+            <g id="svgMoon" class="lamp-glow lamp-off">
               <circle cx="298" cy="36" r="24" fill="url(#moonGlow)"/>
               <path d="M306 20 A16 16 0 1 0 306 52 A12 12 0 1 1 306 20 Z" fill="#fde68a"/>
             </g>
@@ -425,7 +425,7 @@
   </div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbxCfp9Cq5wDKBT1sMoFOK4awlz7dnhlZ7nYHePGPbXGfBXFKdE5RfmGxJcB2IR5wdqx/exec";
+    const API_URL = "https://script.google.com/macros/s/AKfycbziINxUSDhdGEezMZvCh1j9khS12EzLJ-CUYcPFchXFAcTOqgLsZxBsoP6_d71o7e8F/exec";
     const SURAH_LIST = [
       'Al-Fatihah', 'An-Nas', 'Al-Falaq', 'Al-Ikhlas', 'Al-Lahab',
       'An-Nasr', 'Al-Kafirun', 'Al-Kautsar', "Al-Ma'un", 'Quraisy',
@@ -475,13 +475,13 @@
 
     function loadDB() {
       try {
-        const raw = localStorage.getItem('buku_ramadhan_paraf_v4');
+        const raw = localStorage.getItem('buku_ramadhan_paraf_v5');
         return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(DEFAULT_DB));
       } catch (e) {
         return JSON.parse(JSON.stringify(DEFAULT_DB));
       }
     }
-    function saveDB() { localStorage.setItem('buku_ramadhan_paraf_v4', JSON.stringify(db)); }
+    function saveDB() { localStorage.setItem('buku_ramadhan_paraf_v5', JSON.stringify(db)); }
 
     function calcPts(l) {
       if (!l) return 0;
@@ -492,6 +492,10 @@
       if (l.sedekah) p += 5;
       p += Math.min(20, Number(l.quranPages) || 0) * 2;
       return p;
+    }
+
+    function isVerified(v) {
+      return v === true || String(v).toLowerCase() === 'true' || Number(v) === 1;
     }
 
     function showSection(id) {
@@ -612,9 +616,7 @@
       document.getElementById('svgStar1').setAttribute('class', `lamp-glow ${litCount>=1?'lamp-on star-twinkle':'lamp-off'}`);
       document.getElementById('svgStar2').setAttribute('class', `lamp-glow ${litCount>=5?'lamp-on star-twinkle':'lamp-off'}`);
       const moonEl = document.getElementById('svgMoon');
-        if (moonEl) {
-          moonEl.setAttribute('class', `lamp-glow ${l.tarawih ? 'lamp-on':'lamp-off'}`);
-        }
+      if (moonEl) moonEl.setAttribute('class', `lamp-glow ${l.tarawih ? 'lamp-on' : 'lamp-off'}`);
       document.getElementById('siswaCahayaLabel').textContent = `${litCount} dari 9 cahaya`;
       document.getElementById('villageMessage').textContent = litCount === 9 ? 'Alhamdulillah, seluruh kampung benderang malam ini!' : `${litCount} lampu menyala, lanjutkan ibadahmu!`;
       document.getElementById('lampDots').innerHTML = items.map((on,i) => `
@@ -647,7 +649,7 @@
 
       const badge = document.getElementById('parentParafBadge');
       const info = document.getElementById('parentParafInfo');
-      if (l.parentVerified) {
+      if (isVerified(l.parentVerified)) {
         badge.textContent = '✓ Sudah Diparaf';
         badge.className = 'text-[11px] px-2.5 py-1 rounded-full font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
         info.classList.remove('hidden');
@@ -787,7 +789,7 @@
         const pts = sLogs.reduce((a,b) => a + calcPts(b), 0);
         const pages = sLogs.reduce((a,b) => a + (Number(b.quranPages)||0), 0);
         const hafal = db.hafalan.filter(h => h.studentId === s.id && h.status === 'hafal').length;
-        const parafCount = sLogs.filter(l => l.parentVerified).length;
+        const parafCount = sLogs.filter(l => isVerified(l.parentVerified)).length;
         const last = sLogs.length ? (sLogs[sLogs.length-1].updatedAtWIB || '-') : '-';
         return `<tr>
           <td class="px-4 py-3 font-semibold">${s.name}</td>
@@ -809,7 +811,7 @@
         const pts = sLogs.reduce((a,b) => a + calcPts(b), 0);
         const pages = sLogs.reduce((a,b) => a + (Number(b.quranPages)||0), 0);
         const hafal = db.hafalan.filter(h => h.studentId === s.id && h.status === 'hafal').length;
-        const parafCount = sLogs.filter(l => l.parentVerified).length;
+        const parafCount = sLogs.filter(l => isVerified(l.parentVerified)).length;
         csv += `"${s.name}",${s.code},${pts + hafal*15},${pages},${hafal},${parafCount}\n`;
       });
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
