@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Buku Ramadhan Digital — Emerald Oasis</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f3f7f5; color: #0f2e2b; }
@@ -52,13 +53,13 @@
       <div class="bg-emerald-night text-white rounded-3xl p-6 md:p-10 shadow-lg">
         <div class="max-w-2xl space-y-3">
           <span class="inline-block text-xs font-semibold bg-amber-400/20 text-amber-300 border border-amber-300/30 px-3 py-1 rounded-full">
-            Edisi Ramadhan 1448 H / 2027 • Paraf Orang Tua PIN 4 Digit
+            Edisi Ramadhan 1448 H / 2027 • Paraf PIN 4 Digit, Upload CSV &amp; Cetak PDF
           </span>
           <h1 class="text-2xl md:text-4xl font-extrabold leading-tight">
-            Catat Ibadah Harian, Pantau Hafalan, &amp; Paraf Orang Tua
+            Catat Ibadah Harian, Pantau Hafalan, &amp; Cetak Laporan Kelas
           </h1>
           <p class="text-teal-100 text-sm md:text-base">
-            Satu HP dipakai bersama tetap aman: orang tua cukup memaraf dengan <strong>PIN 4 digit</strong> tanpa perlu login akun terpisah.
+            Satu HP dipakai bersama tetap aman dengan <strong>PIN 4 digit orang tua</strong>, impor siswa massal lewat <strong>CSV</strong>, dan <strong>cetak PDF rekap kelas</strong> langsung dari akun Wali Kelas.
           </p>
         </div>
       </div>
@@ -77,7 +78,7 @@
           <div class="space-y-1.5">
             <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl">👩‍🏫</div>
             <h2 class="font-bold text-lg">Masuk Wali Kelas</h2>
-            <p class="text-xs text-slate-600">PIN Kelas demo: <code>7A-8821</code> • Pantau rekap &amp; status paraf ortu.</p>
+            <p class="text-xs text-slate-600">PIN Kelas demo: <code>7A-8821</code> • Rekap CSV &amp; Cetak PDF A4.</p>
           </div>
           <button onclick="openLoginModal('guru')" class="bg-slate-800 hover:bg-slate-900 text-white w-full py-2.5 rounded-xl font-semibold text-sm">Login Wali Kelas</button>
         </div>
@@ -86,7 +87,7 @@
           <div class="space-y-1.5">
             <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl">🏫</div>
             <h2 class="font-bold text-lg">Masuk Admin Sekolah</h2>
-            <p class="text-xs text-slate-600">Master PIN demo: <code>ADMIN2027</code> • Kelola kelas &amp; siswa.</p>
+            <p class="text-xs text-slate-600">Master PIN demo: <code>ADMIN2027</code> • Kelola kelas &amp; upload CSV siswa.</p>
           </div>
           <button onclick="openLoginModal('admin')" class="border border-teal-700 text-teal-800 hover:bg-teal-50 w-full py-2.5 rounded-xl font-semibold text-sm">Login Admin</button>
         </div>
@@ -100,8 +101,8 @@
     <!-- 2. VIEW SISWA (MOBILE FIRST) -->
     <section id="viewSiswa" class="hidden space-y-4 max-w-md mx-auto pb-8">
 
-      <!-- KARTU KAMPUNG MALAM -->
-      <div class="bg-emerald-night text-white rounded-3xl overflow-hidden shadow-lg">
+      <!-- KARTU KAMPUNG MALAM (STICKY) -->
+      <div class="bg-emerald-night text-white rounded-3xl overflow-hidden shadow-lg sticky top-14 z-30">
         <div class="px-4 pt-4 pb-2 flex items-start justify-between gap-2">
           <div class="min-w-0">
             <h2 class="text-base font-bold truncate" id="siswaName">-</h2>
@@ -119,7 +120,7 @@
         </div>
 
         <div class="relative w-full">
-          <svg id="villageSvg" viewBox="0 0 360 155" class="w-full h-auto block" xmlns="http://www.w3.org/2000/svg">
+          <svg id="villageSvg" viewBox="0 0 360 155" class="w-full h-auto max-h-32 sm:max-h-36 block" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stop-color="#071b18"/>
@@ -269,23 +270,59 @@
           <h2 class="text-xl font-bold" id="guruTitle">Panel Wali Kelas</h2>
           <p class="text-xs text-slate-600" id="guruSubtitle">-</p>
         </div>
-        <button onclick="exportGuruCSV()" class="btn-primary px-4 py-2 rounded-xl text-sm font-semibold">Unduh Rekap CSV</button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="exportGuruPDF()" id="btnExportGuruPDF" class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-xl text-sm font-semibold shadow-sm flex items-center gap-1.5">
+            <span>🖨️</span> Cetak PDF
+          </button>
+          <button onclick="exportGuruCSV()" class="btn-primary px-4 py-2 rounded-xl text-sm font-semibold">
+            Unduh Rekap CSV
+          </button>
+        </div>
       </div>
-      <div class="card overflow-x-auto">
-        <table class="w-full text-sm text-left">
-          <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-600">
-            <tr>
-              <th class="px-4 py-3">Siswa</th>
-              <th class="px-4 py-3">Kode</th>
-              <th class="px-4 py-3">Total Poin</th>
-              <th class="px-4 py-3">Tilawah</th>
-              <th class="px-4 py-3">Hafalan</th>
-              <th class="px-4 py-3">Paraf Ortu</th>
-              <th class="px-4 py-3">Update</th>
-            </tr>
-          </thead>
-          <tbody id="guruTableBody" class="divide-y divide-slate-100"></tbody>
-        </table>
+
+      <!-- AREA YANG AKAN DICETAK KE PDF -->
+      <div id="guruPrintableArea" class="card p-0 overflow-hidden bg-white">
+        <div id="guruPdfHeader" class="hidden px-6 pt-5 pb-3 border-b border-slate-200">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-teal-700" id="pdfSchoolName">SMP Negeri 1 Trial Indonesia</div>
+              <h3 class="text-lg font-extrabold text-slate-900 mt-0.5" id="pdfReportTitle">Laporan Rekap Buku Ramadhan Digital</h3>
+              <div class="text-xs text-slate-600 mt-0.5" id="pdfClassInfo">Kelas - • Wali Kelas: -</div>
+            </div>
+            <div class="text-right text-[11px] text-slate-500">
+              <div>Edisi Ramadhan 1448 H / 2027</div>
+              <div id="pdfPrintDate">Dicetak: -</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-600">
+              <tr>
+                <th class="px-4 py-3">Siswa</th>
+                <th class="px-4 py-3">Kode</th>
+                <th class="px-4 py-3">Total Poin</th>
+                <th class="px-4 py-3">Tilawah</th>
+                <th class="px-4 py-3">Hafalan</th>
+                <th class="px-4 py-3">Paraf Ortu</th>
+                <th class="px-4 py-3">Update</th>
+              </tr>
+            </thead>
+            <tbody id="guruTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+
+        <div id="guruPdfFooter" class="hidden px-6 pt-6 pb-5">
+          <div class="flex justify-end">
+            <div class="text-center text-xs text-slate-700 w-56">
+              <div id="pdfFooterDate">-, -</div>
+              <div class="mt-0.5">Wali Kelas,</div>
+              <div class="h-14"></div>
+              <div class="font-bold underline" id="pdfTeacherName">-</div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -300,13 +337,44 @@
           <button onclick="adminAddClass()" class="btn-primary w-full py-2 rounded-xl text-sm font-semibold">Simpan Kelas</button>
           <div id="adminClassList" class="space-y-2 pt-2 text-xs"></div>
         </div>
-        <div class="card p-4 space-y-3">
-          <h3 class="font-bold text-sm">Tambah Siswa Baru</h3>
-          <input type="text" id="newStudentName" placeholder="Nama Lengkap Siswa" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm">
-          <select id="newStudentClass" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"></select>
-          <input type="text" id="newStudentParentPin" maxlength="4" placeholder="PIN Ortu 4 digit (default: 1234)" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm">
-          <button onclick="adminAddStudent()" class="btn-primary w-full py-2 rounded-xl text-sm font-semibold">Terbitkan Kode Kartu</button>
-          <div id="adminStudentList" class="space-y-2 pt-2 text-xs max-h-60 overflow-y-auto"></div>
+
+        <div class="card p-4 space-y-4">
+          <!-- Tambah Satu Siswa -->
+          <div class="space-y-2.5">
+            <h3 class="font-bold text-sm">Tambah Siswa Baru (Satuan)</h3>
+            <input type="text" id="newStudentName" placeholder="Nama Lengkap Siswa" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm">
+            <select id="newStudentClass" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"></select>
+            <input type="text" id="newStudentParentPin" maxlength="4" placeholder="PIN Ortu 4 digit (default: 1234)" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm">
+            <button onclick="adminAddStudent()" class="btn-primary w-full py-2 rounded-xl text-sm font-semibold">Terbitkan Kode Kartu</button>
+          </div>
+
+          <hr class="border-slate-200">
+
+          <!-- Upload Massal CSV -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-bold text-sm">Upload Daftar Siswa (CSV)</h3>
+              <button onclick="downloadStudentTemplateCSV()" class="text-[11px] font-bold text-teal-700 hover:underline">⬇ Unduh Template CSV</button>
+            </div>
+            <p class="text-[11px] text-slate-600">Format kolom: <code>Nama Lengkap,Kelas,PIN Ortu</code> (PIN Ortu boleh kosong → otomatis <code>1234</code>).</p>
+            <input type="file" id="csvStudentFile" accept=".csv,text/csv" onchange="handleCSVFile(event)" class="w-full text-xs border border-dashed border-teal-400 bg-teal-50/40 rounded-xl p-2.5 cursor-pointer">
+            <div id="csvPreviewBox" class="hidden space-y-2 bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-teal-900" id="csvPreviewCount">0 siswa siap diimpor</span>
+                <button onclick="clearCSVPreview()" class="text-slate-500 hover:text-rose-600 font-semibold">Batal</button>
+              </div>
+              <div id="csvPreviewList" class="max-h-32 overflow-y-auto text-[11px] space-y-1"></div>
+              <button onclick="importCSVStudents()" id="btnImportCSV" class="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs">Impor Sekarang</button>
+            </div>
+            <div id="csvImportStatus" class="text-xs font-semibold text-teal-700"></div>
+          </div>
+
+          <hr class="border-slate-200">
+
+          <div class="space-y-1.5">
+            <h4 class="font-bold text-xs text-slate-600 uppercase tracking-wide">Daftar Siswa Terdaftar</h4>
+            <div id="adminStudentList" class="space-y-2 text-xs max-h-56 overflow-y-auto"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -357,7 +425,7 @@
   </div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbzVHizrVZdUPoaSgPgmgMRzxAe7wS_5x506V8xmLDxMAFs3yH2I2CqyghCE2a3gnAHI/exec";
+    const API_URL = "https://script.google.com/macros/s/AKfycbxCfp9Cq5wDKBT1sMoFOK4awlz7dnhlZ7nYHePGPbXGfBXFKdE5RfmGxJcB2IR5wdqx/exec";
     const SURAH_LIST = [
       'Al-Fatihah', 'An-Nas', 'Al-Falaq', 'Al-Ikhlas', 'Al-Lahab',
       'An-Nasr', 'Al-Kafirun', 'Al-Kautsar', "Al-Ma'un", 'Quraisy',
@@ -387,6 +455,7 @@
     let currentStudent = null;
     let currentClass = null;
     let selectedDay = Number(db.config.currentDay || 5);
+    let pendingCSVStudents = [];
 
     if (API_URL) document.getElementById('connectionStatus').textContent = 'Terhubung ke Google Sheets';
 
@@ -406,13 +475,13 @@
 
     function loadDB() {
       try {
-        const raw = localStorage.getItem('buku_ramadhan_paraf_v1');
+        const raw = localStorage.getItem('buku_ramadhan_paraf_v4');
         return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(DEFAULT_DB));
       } catch (e) {
         return JSON.parse(JSON.stringify(DEFAULT_DB));
       }
     }
-    function saveDB() { localStorage.setItem('buku_ramadhan_paraf_v1', JSON.stringify(db)); }
+    function saveDB() { localStorage.setItem('buku_ramadhan_paraf_v4', JSON.stringify(db)); }
 
     function calcPts(l) {
       if (!l) return 0;
@@ -542,7 +611,10 @@
       const litCount = items.filter(Boolean).length;
       document.getElementById('svgStar1').setAttribute('class', `lamp-glow ${litCount>=1?'lamp-on star-twinkle':'lamp-off'}`);
       document.getElementById('svgStar2').setAttribute('class', `lamp-glow ${litCount>=5?'lamp-on star-twinkle':'lamp-off'}`);
-      document.getElementById('svgMoon').setAttribute('class', `lamp-glow ${litCount >= 3 ? 'lamp-on' : 'lamp-off'}`);
+      const moonEl = document.getElementById('svgMoon');
+        if (moonEl) {
+          moonEl.setAttribute('class', `lamp-glow ${l.tarawih ? 'lamp-on':'lamp-off'}`);
+        }
       document.getElementById('siswaCahayaLabel').textContent = `${litCount} dari 9 cahaya`;
       document.getElementById('villageMessage').textContent = litCount === 9 ? 'Alhamdulillah, seluruh kampung benderang malam ini!' : `${litCount} lampu menyala, lanjutkan ibadahmu!`;
       document.getElementById('lampDots').innerHTML = items.map((on,i) => `
@@ -747,6 +819,50 @@
       a.click();
     }
 
+    // ================================================================
+    // CETAK PDF REKAP WALI KELAS (A4 LANDSCAPE via html2pdf.js)
+    // ================================================================
+    function exportGuruPDF() {
+      if (!currentClass) return;
+      const area = document.getElementById('guruPrintableArea');
+      const header = document.getElementById('guruPdfHeader');
+      const footer = document.getElementById('guruPdfFooter');
+      const btn = document.getElementById('btnExportGuruPDF');
+
+      const nowStr = new Date().toLocaleDateString('id-ID', {
+        day: 'numeric', month: 'long', year: 'numeric'
+      });
+      document.getElementById('pdfSchoolName').textContent = db.config.schoolName || 'SMP Negeri 1 Trial Indonesia';
+      document.getElementById('pdfReportTitle').textContent = 'Laporan Rekap Buku Ramadhan Digital — ' + currentClass.name;
+      document.getElementById('pdfClassInfo').textContent = `Kelas: ${currentClass.name} • Wali Kelas: ${currentClass.teacher || '-'}`;
+      document.getElementById('pdfPrintDate').textContent = `Dicetak: ${nowStr}`;
+      document.getElementById('pdfFooterDate').textContent = `${nowStr}`;
+      document.getElementById('pdfTeacherName').textContent = currentClass.teacher || 'Wali Kelas';
+
+      header.classList.remove('hidden');
+      footer.classList.remove('hidden');
+      btn.disabled = true;
+
+      const opt = {
+        margin: [10, 10, 10, 10],
+        filename: `Rekap_Ramadhan_${currentClass.id}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
+      };
+
+      html2pdf().set(opt).from(area).save().then(() => {
+        header.classList.add('hidden');
+        footer.classList.add('hidden');
+        btn.disabled = false;
+      }).catch(() => {
+        header.classList.add('hidden');
+        footer.classList.add('hidden');
+        btn.disabled = false;
+        window.print();
+      });
+    }
+
     function enterAdmin() {
       document.getElementById('roleBadge').textContent = 'ADMIN';
       showSection('viewAdmin');
@@ -806,6 +922,98 @@
       saveDB(); renderAdmin();
       document.getElementById('newStudentName').value = '';
       document.getElementById('newStudentParentPin').value = '';
+    }
+
+    // ================================================================
+    // FITUR UPLOAD CSV SISWA MASSAL
+    // ================================================================
+    function downloadStudentTemplateCSV() {
+      const csv = 'Nama Lengkap,Kelas,PIN Ortu\nZahra Putri Nabila,7A,1234\nMuhammad Rizky Pratama,7A,2345\nAisyah Rahma,7B,\n';
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'template-upload-siswa.csv';
+      a.click();
+    }
+
+    function handleCSVFile(event) {
+      const file = event.target.files && event.target.files[0];
+      const statusEl = document.getElementById('csvImportStatus');
+      statusEl.textContent = '';
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const text = String(e.target.result || '');
+        const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        pendingCSVStudents = [];
+
+        lines.forEach((line, idx) => {
+          const delim = line.includes(';') ? ';' : ',';
+          const cols = line.split(delim).map(c => c.replace(/^"|"$/g, '').trim());
+          if (idx === 0 && /nama/i.test(cols[0] || '')) return;
+          const name = cols[0] || '';
+          const classId = (cols[1] || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+          const rawPin = cols[2] || '';
+          const parentPin = /^\d{4}$/.test(rawPin) ? rawPin : '1234';
+          if (name && classId) pendingCSVStudents.push({ name, classId, parentPin });
+        });
+
+        const box = document.getElementById('csvPreviewBox');
+        if (!pendingCSVStudents.length) {
+          box.classList.add('hidden');
+          statusEl.textContent = '⚠ Tidak ditemukan baris siswa yang valid di file CSV.';
+          return;
+        }
+        document.getElementById('csvPreviewCount').textContent = `${pendingCSVStudents.length} siswa siap diimpor`;
+        document.getElementById('csvPreviewList').innerHTML = pendingCSVStudents.slice(0, 20).map((s, i) =>
+          `<div class="flex justify-between py-0.5 border-b border-slate-100"><span>${i+1}. ${s.name}</span><span class="font-mono text-slate-600">${s.classId} • PIN ${s.parentPin}</span></div>`
+        ).join('') + (pendingCSVStudents.length > 20 ? `<div class="text-slate-500 pt-1">...dan ${pendingCSVStudents.length - 20} lainnya</div>` : '');
+        box.classList.remove('hidden');
+      };
+      reader.readAsText(file);
+    }
+
+    function clearCSVPreview() {
+      pendingCSVStudents = [];
+      document.getElementById('csvStudentFile').value = '';
+      document.getElementById('csvPreviewBox').classList.add('hidden');
+      document.getElementById('csvImportStatus').textContent = '';
+    }
+
+    async function importCSVStudents() {
+      if (!pendingCSVStudents.length) return;
+      const btn = document.getElementById('btnImportCSV');
+      const statusEl = document.getElementById('csvImportStatus');
+      btn.disabled = true;
+      btn.textContent = 'Mengimpor...';
+
+      try {
+        if (API_URL) {
+          const res = await postGAS({ action: 'addStudentsBatch', students: pendingCSVStudents });
+          if (!res.ok) throw new Error(res.error || 'Gagal mengimpor siswa.');
+          (res.students || []).forEach(s => db.students.push(s));
+          statusEl.textContent = `✓ Berhasil mengimpor ${res.count} siswa ke Google Sheets!`;
+        } else {
+          const base = Date.now();
+          pendingCSVStudents.forEach((s, idx) => {
+            const id = 'S' + base + '_' + idx;
+            const code = 'RMD-' + s.classId + '-' + Math.random().toString(36).substring(2,6).toUpperCase();
+            db.students.push({ id, code, name: s.name, classId: s.classId, parentPin: s.parentPin });
+          });
+          statusEl.textContent = `✓ Berhasil mengimpor ${pendingCSVStudents.length} siswa (Mode Demo)!`;
+        }
+        saveDB();
+        renderAdmin();
+        pendingCSVStudents = [];
+        document.getElementById('csvStudentFile').value = '';
+        document.getElementById('csvPreviewBox').classList.add('hidden');
+      } catch (e) {
+        statusEl.textContent = '⚠ ' + e.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Impor Sekarang';
+      }
     }
   </script>
 </body>
